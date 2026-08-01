@@ -3,6 +3,7 @@ stages:
   - test
   - build
   - deploy
+  - destroy
 
 image:
   name: hashicorp/terraform:latest
@@ -22,7 +23,7 @@ init:
   artifacts:
     paths:
       - .terraform/
-      - .terrfaorm.lock.hcl
+      - .terraform.lock.hcl
 
 validate:
   stage: test
@@ -46,7 +47,7 @@ tfsec:
 build:
   stage: build
   script:
-    - terraform plam -out "planfile"
+    - terraform plan -out "planfile"
   artifacts:
     paths:
       - planfile
@@ -55,4 +56,10 @@ deploy:
   stage: deploy
   script:
     - terraform apply -input=false "planfile"
+  when: manual
+
+destroy:
+  stage: destroy
+  script:
+    - terraform destroy -auto-approve
   when: manual

@@ -14,17 +14,17 @@ provider "aws" {
 ######## CREATE ROLES ########
 
 # define and get info on needed policies for both roles
-data "aws_iam_policy" "AmazonSSMManagedInstanceCore" {
-  arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
+# data "aws_iam_policy" "AmazonSSMManagedInstanceCore" {
+#   arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+# }
 
-data "aws_iam_policy" "AmazonEC2ContainerRegistryFullAccess" {
-  arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
-}
+# data "aws_iam_policy" "AmazonEC2ContainerRegistryFullAccess" {
+#   arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
+# }
 
-data "aws_iam_policy" "AmazonSSMFullAccess" {
-  arn = "arn:aws:iam::aws:policy/AmazonSSMFullAccess"
-}
+# data "aws_iam_policy" "AmazonSSMFullAccess" {
+#   arn = "arn:aws:iam::aws:policy/AmazonSSMFullAccess"
+# }
 
 # create role for ec2 service for app-server
 resource "aws_iam_role" "app-server-role" {
@@ -50,12 +50,12 @@ EOF
 # attach the needed policies to the created ec2 role
 resource "aws_iam_role_policy_attachment" "policy-attach-ssm" {
   role       = aws_iam_role.app-server-role.name
-  policy_arn = data.aws_iam_policy.AmazonSSMManagedInstanceCore.arn
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
 resource "aws_iam_role_policy_attachment" "policy-attach-ecr-full" {
   role       = aws_iam_role.app-server-role.name
-  policy_arn = data.aws_iam_policy.AmazonEC2ContainerRegistryFullAccess.arn
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
 }
 
 # define instance profile, so we can assign the role to our ec2 instance
@@ -87,12 +87,12 @@ EOF
 
 resource "aws_iam_role_policy_attachment" "policy-attach-ssm-gitlab" {
   role       = aws_iam_role.gitlab-runner-role.name
-  policy_arn = data.aws_iam_policy.AmazonSSMFullAccess.arn
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMFullAccess"
 }
 
 resource "aws_iam_role_policy_attachment" "policy-attach-ecr-full-gitlab" {
   role       = aws_iam_role.gitlab-runner-role.name
-  policy_arn = data.aws_iam_policy.AmazonEC2ContainerRegistryFullAccess.arn
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
 }
 
 resource "aws_iam_instance_profile" "gitlab-runner-role" {

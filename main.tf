@@ -14,17 +14,17 @@ provider "aws" {
 ######## CREATE ROLES ########
 
 # define and get info on needed policies for both roles
-# data "aws_iam_policy" "AmazonSSMManagedInstanceCore" {
-#   arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-# }
+data "aws_iam_policy" "AmazonSSMManagedInstanceCore" {
+  arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
 
-# data "aws_iam_policy" "AmazonEC2ContainerRegistryFullAccess" {
-#   arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
-# }
+data "aws_iam_policy" "AmazonEC2ContainerRegistryFullAccess" {
+  arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
+}
 
-# data "aws_iam_policy" "AmazonSSMFullAccess" {
-#   arn = "arn:aws:iam::aws:policy/AmazonSSMFullAccess"
-# }
+data "aws_iam_policy" "AmazonSSMFullAccess" {
+  arn = "arn:aws:iam::aws:policy/AmazonSSMFullAccess"
+}
 
 # create role for ec2 service for app-server
 resource "aws_iam_role" "app-server-role" {

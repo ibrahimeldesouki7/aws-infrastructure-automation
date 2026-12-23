@@ -48,4 +48,4 @@ GitHub Actions uses GitHub OIDC to assume an IAM role; configure the repository 
 Notes:
 
 For verbose output, set export TF_LOG=DEBUG before running TF commands
-When using s3 bucket as remote state, you need to set AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION env vars in the session, before executing terraform init and terraform plan commands
+When using the S3 backend for local runs, authenticate through the AWS CLI credential chain before running terraform init and terraform plan. In GitHub Actions, the workflow obtains temporary credentials through GitHub OIDC.

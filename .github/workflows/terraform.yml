@@ -1,0 +1,68 @@
+name: Terraform infrastructure pipeline
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Select an infrastructure operation
+        required: true
+        default: plan
+        type: choice
+        options: [plan, apply, destroy]
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: aws-infrastructure-automation
+  cancel-in-progress: false
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VAR_env_prefix: dev
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.5
+      - name: Terraform format
+        run: terraform fmt -check -recursive
+      - name: Terraform init
+        run: terraform init -input=false
+      - name: Terraform validate
+        run: terraform validate
+      - name: tfsec scan
+        continue-on-error: true
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          soft_fail: true
+      - name: Terraform plan
+        if: github.event_name != 'workflow_dispatch' || inputs.operation == 'plan' || inputs.operation == 'apply'
+        run: terraform plan -input=false -out=tfplan
+      - name: Upload Terraform plan
+        if: github.event_name != 'workflow_dispatch' || inputs.operation == 'plan' || inputs.operation == 'apply'
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-plan
+          path: tfplan
+          if-no-files-found: error
+          retention-days: 5
+      - name: Apply infrastructure
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'apply'
+        environment: infrastructure
+        run: terraform apply -input=false -auto-approve tfplan
+      - name: Destroy infrastructure
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'destroy'
+        environment: infrastructure
+        run: terraform destroy -input=false -auto-approve

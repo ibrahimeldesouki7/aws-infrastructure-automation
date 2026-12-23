@@ -41,43 +41,10 @@ Security Group: main
 
 NOTE: both servers are using the Ubuntu image: ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-*
 
-Create terraform.tfvars file and set following variables inside before running the script
+For local Terraform runs, authenticate with the AWS CLI credential chain (for example, an AWS IAM Identity Center profile) and set the non-secret Terraform input variables in a local tfvars file. Do not store AWS access keys in Terraform configuration or commit tfvars files.
 
-aws_access_key_id
-aws_secret_access_key
-aws_region
-env_prefix
-runner_registration_token
+GitHub Actions uses GitHub OIDC to assume an IAM role; configure the repository secret `AWS_ROLE_ARN` and variable `AWS_REGION`. See [GitHub Actions configuration](docs/GITHUB_ACTIONS.md).
 
-NOTEs:
-
-variables.tf vs terraform.tfvars
-
-variables.tf declares all variables used in script and is normal part of tf script. While terraform.tfvars assigns values to those declared variables including secret variables, so it should be created and used locally, not commited to the repo as part of code.
-
-Format inside terraform.tfvars:
-
-    my_var_one="value-one" 
-    my_var_two="value-two"
-
-Terraform commands to execute the script
-# initialise project & download providers
-terraform init 
-
-# preview what will be created with apply & see if any errors
-terraform plan
-
-# exeucute with preview
-terraform apply -var-file terraform.tfvars
-
-# execute without preview
-terraform apply -var-file terraform.tfvars -auto-approve
-
-# destroy everything
-terraform destroy
-
-# show resources and components from current state
-terraform state list
 Notes:
 
 For verbose output, set export TF_LOG=DEBUG before running TF commands
